@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Carnet de mi mascota</title>
+<style>
+  :root { --verde: #1f3d2b; --acento: #7a9a3a; --fondo: #f4f6f1; --texto: #1d2420; --suave: #5f6b63; --borde: #dfe5dc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); }
+  header { background: var(--verde); color: #fff; padding: 22px 18px 18px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: 14px; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  .card { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .pet { display: flex; gap: 14px; align-items: center; }
+  .pet .icon { width: 56px; height: 56px; border-radius: 50%; background: var(--fondo); display: flex; align-items: center; justify-content: center; font-size: 30px; flex: none; }
+  .pet h2 { margin: 0; font-size: 22px; }
+  .muted { color: var(--suave); font-size: 14px; }
+  h3 { margin: 0 0 10px; font-size: 16px; color: var(--verde); display: flex; align-items: center; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--suave); font-weight: 600; font-size: 12px; text-transform: uppercase; padding: 6px 4px; border-bottom: 1px solid var(--borde); }
+  td { padding: 8px 4px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #eef3e6; color: var(--verde); white-space: nowrap; }
+  .tag.warn { background: #fff3dc; color: #8a5a00; }
+  .tag.late { background: #fde3e1; color: #a12a1f; }
+  .rx { border-top: 1px solid var(--borde); padding-top: 10px; margin-top: 10px; }
+  .rx:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .rx ul { margin: 6px 0 0; padding-left: 18px; }
+  .rx li { margin-bottom: 4px; }
+  .next { background: #eef3e6; border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--borde); background: #fff; color: var(--verde); font-size: 14px; cursor: pointer; text-decoration: none; }
+  .center { text-align: center; }
+  footer { text-align: center; color: var(--suave); font-size: 12px; padding: 10px 16px 30px; }
+  @media print { header { background: #fff; color: var(--verde); border-bottom: 2px solid var(--verde); } .noprint { display: none !important; } body { background: #fff; } .card { break-inside: avoid; border-color: #ccc; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="clinic">Carnet de salud</h1>
+  <p id="clinicInfo"></p>
+</header>
+<main id="app">
+  <div class="card center muted">Cargando…</div>
+</main>
+<footer id="foot"></footer>
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  var fecha = function (d) { if (!d) return '—'; var p = String(d).slice(0, 10).split('-'); if (p.length < 3) return esc(d); return parseInt(p[2], 10) + ' ' + MESES[parseInt(p[1], 10) - 1] + ' ' + p[0]; };
+  var hoy = new Date(); var hoyIso = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+  var estado = function (d) {
+    if (!d) return '';
+    d = String(d).slice(0, 10);
+    if (d < hoyIso) return '<span class="tag late">Atrasada</span>';
+    var dias = Math.round((new Date(d + 'T12:00:00') - new Date(hoyIso + 'T12:00:00')) / 86400000);
+    if (dias <= 15) return '<span class="tag warn">' + (dias === 0 ? 'Hoy' : 'En ' + dias + ' días') + '</span>';
+    return '';
+  };
+  var emoji = function (sp) { sp = String(sp || '').toLowerCase(); if (sp.indexOf('fel') === 0 || sp.indexOf('gat') === 0) return '🐱'; if (sp.indexOf('can') === 0 || sp.indexOf('perr') === 0) return '🐶'; if (sp.indexOf('ave') === 0) return '🐦'; if (sp.indexOf('conej') === 0) return '🐰'; return '🐾'; };
+  var fail = function (msg) { app.innerHTML = '<div class="card center"><p style="font-size:40px;margin:0">🔒</p><p>' + esc(msg) + '</p><p class="muted">Pide un enlace nuevo a la clínica.</p></div>'; };
+
+  var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var token = h.get('t'); var host = h.get('s'); var key = h.get('k');
+  if (!token || !host || !key) { fail('Este enlace no está completo.'); return; }
+  var base = /^https?:\/\//.test(host) ? host.replace(/\/+$/, '') : 'https://' + host + '.supabase.co';
+  if (!/^https:\/\/[a-z0-9.-]+$/i.test(base)) { fail('Este enlace no es válido.'); return; }
+
+  var headers = { apikey: key, 'Content-Type': 'application/json' };
+  if (!/^sb_/.test(key)) headers.Authorization = 'Bearer ' + key; // claves antiguas (JWT)
+  fetch(base + '/rest/v1/rpc/portal_data', { method: 'POST', headers: headers, body: JSON.stringify({ p_token: token }) })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      if (!d || !d.patient) { fail('Este enlace ya no está activo.'); return; }
+      var c = d.clinic || {}; var rx = d.rx || {}; var p = d.patient;
+      document.getElementById('clinic').textContent = c.name || rx.doctor_name || 'Carnet de salud';
+      document.getElementById('clinicInfo').textContent = [c.phone || rx.phone, c.address].filter(Boolean).join(' · ');
+      document.title = 'Carnet de ' + (p.name || 'mi mascota');
+      var html = '';
+      html += '<div class="card pet"><div class="icon">' + emoji(p.species) + '</div><div><h2>' + esc(p.name) + '</h2><div class="muted">' +
+        esc([p.species, p.breed, p.sex, p.age || (p.birth_date ? 'Nació el ' + fecha(p.birth_date) : '')].filter(Boolean).join(' · ')) + '</div>' +
+        (p.owner ? '<div class="muted">Hola, ' + esc(p.owner) + ' 👋</div>' : '') + '</div></div>';
+      if (d.message) html += '<div class="card">' + esc(d.message) + '</div>';
+
+      // Lo próximo que le toca
+      var prox = [];
+      var ultimas = {};
+      (d.vaccines || []).forEach(function (v) { var k = String(v.name || '').toLowerCase(); if (!ultimas[k] || String(v.date) > String(ultimas[k].date)) ultimas[k] = v; });
+      Object.keys(ultimas).forEach(function (k) { var v = ultimas[k]; if (v.next_dose) prox.push({ d: v.next_dose, t: '💉 ' + v.name }); });
+      var ud = (d.deworming || [])[0]; if (ud && ud.next_dose) prox.push({ d: ud.next_dose, t: '🐛 Desparasitación' + (ud.name ? ' (' + ud.name + ')' : '') });
+      var fechas = {}; prox.forEach(function (x) { fechas[String(x.d).slice(0, 10)] = 1; });
+      (d.plan || []).forEach(function (it) { if ((it.status || 'pendiente') === 'pendiente' && it.due && !fechas[it.due]) prox.push({ d: it.due, t: (it.kind === 'vacuna' ? '💉 ' : '🐛 ') + it.name }); });
+      prox = prox.sort(function (a, b) { return String(a.d).localeCompare(String(b.d)); }).slice(0, 4);
+      if (prox.length) {
+        html += '<div class="card"><h3>📅 Lo que le toca</h3>' + prox.map(function (x) { return '<div class="next" style="margin-bottom:8px">' + esc(x.t) + ' — <b>' + fecha(x.d) + '</b> ' + estado(x.d) + '</div>'; }).join('') + '</div>';
+      }
+
+      html += '<div class="card"><h3>💉 Vacunas</h3>';
+      if ((d.vaccines || []).length) {
+        html += '<table><thead><tr><th>Vacuna</th><th>Aplicada</th><th>Próxima</th></tr></thead><tbody>' + d.vaccines.map(function (v) {
+          return '<tr><td>' + esc(v.name) + (v.batch ? '<div class="muted">Lote ' + esc(v.batch) + '</div>' : '') + '</td><td>' + fecha(v.date) + '</td><td>' + (v.next_dose ? fecha(v.next_dose) : '—') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      } else html += '<p class="muted">Todavía no hay vacunas registradas.</p>';
+      html += '</div>';
+
+      if ((d.deworming || []).length) {
+        html += '<div class="card"><h3>🐛 Desparasitaciones</h3><table><thead><tr><th>Producto</th><th>Fecha</th><th>Próxima</th></tr></thead><tbody>' + d.deworming.map(function (v) {
+          return '<tr><td>' + esc(v.name) + (v.dose ? '<div class="muted">' + esc(v.dose) + '</div>' : '') + '</td><td>' + fecha(v.date) + '</td><td>' + (v.next_dose ? fecha(v.next_dose) : '—') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      }
+
+      if ((d.prescriptions || []).length) {
+        html += '<div class="card"><h3>📝 Recetas</h3>' + d.prescriptions.map(function (r) {
+          var items = Array.isArray(r.items) ? r.items : [];
+          return '<div class="rx"><b>' + fecha(r.date) + '</b>' + (r.vet ? ' <span class="muted">· ' + esc(r.vet) + '</span>' : '') + '<ul>' + items.map(function (i) {
+            return '<li><b>' + esc(i.medicine) + '</b>' + (i.presentation ? ' (' + esc(i.presentation) + ')' : '') + '<div class="muted">' +
+              esc([i.dose, i.frequency, i.duration, i.route].filter(Boolean).join(' · ')) + '</div>' + (i.instructions ? '<div>' + esc(i.instructions) + '</div>' : '') + '</li>';
+          }).join('') + '</ul>' + (r.notes ? '<div class="muted">' + esc(r.notes) + '</div>' : '') + '</div>';
+        }).join('') + '</div>';
+      }
+
+      html += '<div class="center noprint"><button class="btn" onclick="window.print()">🖨️ Imprimir o guardar en PDF</button></div>';
+      app.innerHTML = html;
+      document.getElementById('foot').textContent = 'Información actualizada al ' + fecha(hoyIso) + '. Si algo no coincide, escríbenos.';
+    })
+    .catch(function () { fail('No se pudo abrir el carnet. Revisa tu internet e inténtalo de nuevo.'); });
+})();
+</script>
+</body>
+</html>
