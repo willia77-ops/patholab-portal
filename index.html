@@ -275,7 +275,7 @@
     if (d.message) h += '<div class="li"><em>' + I('info') + '</em><div><b>Aviso de la clínica</b><small style="white-space:pre-line">' + esc(d.message) + '</small></div></div>';
     if (dir) h += '<a class="li" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(clinica + ', ' + dir) + '"><em>' + I('map-pin') + '</em><div><b>Cómo llegar</b><small>' + esc(dir) + '</small></div><span>' + I('chevron-right') + '</span></a>';
     if (tel) h += '<div class="li"><em>' + I('phone') + '</em><div><b>Teléfono</b><small>' + esc(c.phone || rx.phone) + '</small></div></div>';
-    h += '</div><button class="b o np" id="pdf" style="width:100%;margin-top:14px">' + I('download') + 'Guardar carnet en PDF</button><p class="foot">Información al ' + fecha(hoy) + '. Si algo no coincide, escríbanos.</p></section>';
+    h += '</div><button class="b o np" id="pdf" style="width:100%;margin-top:14px">' + I('download') + 'Guardar carnet en PDF</button><p class="foot">Información al ' + fecha(hoy) + '. Si algo no coincide, escríbanos.<br><a href="legal.html#privacidad" target="_blank" rel="noopener">Aviso de privacidad</a></p></section>';
     app.innerHTML = h;
 
     var tabs = [['inicio', 'house', 'Inicio'], ['vacunas', 'syringe', 'Vacunas'], conDesp && ['desparasitacion', 'bug', 'Desparasitación'], conRx && ['recetas', 'pill', 'Recetas'], ['clinica', 'phone', 'Clínica']].filter(Boolean);
