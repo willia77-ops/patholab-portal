@@ -311,7 +311,7 @@
   var token = h.get('t'), host = h.get('s'), key = h.get('k');
   if (!token || !host || !key) { fail('Este enlace no está completo.'); return; }
   var base = /^https?:\/\//.test(host) ? host.replace(/\/+$/, '') : 'https://' + host + '.supabase.co';
-  if (!/^https:\/\/[a-z0-9.-]+$/i.test(base)) { fail('Este enlace no es válido.'); return; }
+  if (base !== 'https://dbbqsqzszfhrlvclhict.supabase.co') { fail('Este enlace no es válido.'); return; } // solo la nube de PathoLab: nadie puede armar un carnet falso con esta página
   var headers = { apikey: key, 'Content-Type': 'application/json' };
   if (!/^sb_/.test(key)) headers.Authorization = 'Bearer ' + key; // claves antiguas (JWT)
   fetch(base + '/rest/v1/rpc/portal_data', { method: 'POST', headers: headers, body: JSON.stringify({ p_token: token }) })
