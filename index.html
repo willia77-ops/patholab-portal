@@ -12,7 +12,7 @@
 <meta property="og:description" content="Vacunas, desparasitaciones y recetas, siempre al día.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_HN">
-<meta property="og:image" content="https://willia77-ops.github.io/patholab-portal/vista-carnet.jpg">
+<meta property="og:image" content="https://willia77-ops.github.io/patholab-portal/vista-carnet.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -93,6 +93,13 @@
     nav { position: sticky; top: 0; bottom: auto; border-top: 0; border-bottom: 1px solid var(--borde); justify-content: center; gap: 10px; padding: 10px; }
     nav button { display: flex; align-items: center; font-size: 15px; padding: 0 16px 0 6px; min-height: 44px; border-radius: 99px; } nav button span { padding: 0 0 0 8px; } nav button.on { background: var(--lima); }
     .sts { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  }
+  /* Cabecera ilustrada: solo en pantallas anchas y en el inicio; en el teléfono taparía el nombre */
+  @media screen and (min-width: 1000px) {
+    body[data-t=inicio] header { position: relative; }
+    body[data-t=inicio] header::before { content: ""; position: absolute; right: 0; top: 0; bottom: 0; aspect-ratio: 16 / 5; background: url(portal-cabecera.jpg) right bottom / cover no-repeat;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
+    body[data-t=inicio] header > .w { position: relative; } body[data-t=inicio] .pet { max-width: 500px; }
   }
   @media print {
     body { padding: 0; } nav, .np { display: none !important; } section { display: block !important; padding-top: 16px; }
